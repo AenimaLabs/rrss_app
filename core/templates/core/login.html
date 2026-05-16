@@ -1,0 +1,17 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Login - RRSS Bootcamp{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <h2 class="mb-4">Ingresar</h2>
+        <form method="post" class="card card-body shadow-sm">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary">Ingresar</button>
+        </form>
+        <p class="mt-2">¿No tienes cuenta? <a href="{% url 'register' %}">Regístrate</a></p>
+    </div>
+</div>
+{% endblock %}

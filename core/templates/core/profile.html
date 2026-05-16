@@ -1,0 +1,53 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ profile_user.username }} - RRSS Bootcamp{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+                {% if profile_user.avatar %}
+                    <img src="{{ profile_user.avatar.url }}" class="rounded-circle mb-3" width="120" height="120" style="object-fit:cover;">
+                {% else %}
+                    <div class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center mb-3" style="width:120px;height:120px;font-size:3rem;">
+                        {{ profile_user.username|first|upper }}
+                    </div>
+                {% endif %}
+                <h3>{{ profile_user.username }}</h3>
+                <p class="text-muted">{{ profile_user.bootcamp_name }} — {{ profile_user.cohort }}</p>
+                {% if profile_user.bio %}
+                    <p>{{ profile_user.bio }}</p>
+                {% endif %}
+                <p>
+                    <span class="me-3"><strong>{{ posts.count }}</strong> posts</span>
+                    <span class="me-3"><strong>{{ profile_user.followers.count }}</strong> seguidores</span>
+                    <span><strong>{{ profile_user.following.count }}</strong> seguidos</span>
+                </p>
+                {% if user.is_authenticated and user != profile_user %}
+                    <a href="{% url 'follow_toggle' profile_user.username %}" class="btn {% if is_following %}btn-outline-secondary{% else %}btn-primary{% endif %}">
+                        {% if is_following %}Dejar de seguir{% else %}Seguir{% endif %}
+                    </a>
+                {% endif %}
+                {% if user == profile_user %}
+                    <a href="{% url 'profile_edit' %}" class="btn btn-outline-primary">Editar perfil</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            {% for post in posts %}
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <a href="{% url 'post_detail' post.id %}">
+                            <img src="{{ post.image.url }}" class="card-img-top" alt="Post">
+                        </a>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted">Este usuario no ha posteado aún.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

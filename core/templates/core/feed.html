@@ -1,0 +1,35 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Feed - RRSS Bootcamp{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <h2 class="mb-4">Feed</h2>
+        {% for post in posts %}
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header d-flex align-items-center">
+                    <a href="{% url 'profile' post.author.username %}" class="text-decoration-none fw-bold text-dark">
+                        @{{ post.author.username }}
+                    </a>
+                    <small class="text-muted ms-auto">{{ post.created_at|date:"d M Y H:i" }}</small>
+                </div>
+                <a href="{% url 'post_detail' post.id %}">
+                    <img src="{{ post.image.url }}" class="card-img-top" alt="Post image">
+                </a>
+                <div class="card-body">
+                    <a href="{% url 'like_toggle' post.id %}" class="btn btn-sm {% if request.user in post.likes.all %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                        {{ post.likes.count }} ♥
+                    </a>
+                    <p class="card-text mt-2">{{ post.caption }}</p>
+                    <a href="{% url 'post_detail' post.id %}" class="text-muted">
+                        Ver {{ post.comments.count }} comentarios
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <p class="text-muted">No hay posts aún. ¡Sigue a compañeros o crea tu primer post!</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

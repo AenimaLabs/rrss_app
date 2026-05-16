@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Chat - RRSS Bootcamp{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <h2 class="mb-4">Chat {{ room }}</h2>
+
+        <div class="card shadow-sm mb-4" style="max-height: 400px; overflow-y: auto;">
+            <div class="card-body">
+                {% for msg in messages %}
+                    <div class="mb-2">
+                        <strong>{{ msg.sender.username }}</strong>
+                        <small class="text-muted ms-2">{{ msg.created_at|date:"d M H:i" }}</small>
+                        <p class="mb-0">{{ msg.content }}</p>
+                    </div>
+                    {% if not forloop.last %}<hr class="my-1">{% endif %}
+                {% empty %}
+                    <p class="text-muted">No hay mensajes aún.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="input-group">
+                <input type="text" name="content" class="form-control" placeholder="Escribe un mensaje..." required>
+                <button type="submit" class="btn btn-primary">Enviar</button>
+            </div>
+        </form>
+
+        <div class="mt-2">
+            <a href="{% url 'chat_global' %}" class="btn btn-sm btn-outline-secondary">Chat Global</a>
+            {% if user.is_authenticated and user.cohort %}
+                <a href="{% url 'chat_cohort' user.cohort %}" class="btn btn-sm btn-outline-secondary">Cohorte {{ user.cohort }}</a>
+            {% endif %}
+        </div>
+
+        <script>
+            setTimeout(function() { location.reload(); }, 5000);
+        </script>
+    </div>
+</div>
+{% endblock %}

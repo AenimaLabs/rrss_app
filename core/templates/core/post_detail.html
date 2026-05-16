@@ -1,0 +1,48 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Post - RRSS Bootcamp{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex align-items-center">
+                <a href="{% url 'profile' post.author.username %}" class="text-decoration-none fw-bold text-dark">
+                    @{{ post.author.username }}
+                </a>
+                <small class="text-muted ms-auto">{{ post.created_at|date:"d M Y H:i" }}</small>
+            </div>
+            <img src="{{ post.image.url }}" class="card-img-top" alt="Post image">
+            <div class="card-body">
+                <a href="{% url 'like_toggle' post.id %}" class="btn btn-sm {% if request.user in post.likes.all %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                    {{ post.likes.count }} ♥
+                </a>
+                <p class="card-text mt-2">{{ post.caption }}</p>
+            </div>
+        </div>
+
+        <h4>Comentarios</h4>
+        {% for comment in comments %}
+            <div class="card mb-2">
+                <div class="card-body py-2">
+                    <strong>@{{ comment.author.username }}</strong>
+                    <small class="text-muted ms-2">{{ comment.created_at|date:"d M Y H:i" }}</small>
+                    <p class="mb-0 mt-1">{{ comment.content }}</p>
+                </div>
+            </div>
+        {% empty %}
+            <p class="text-muted">Sin comentarios aún.</p>
+        {% endfor %}
+
+        {% if user.is_authenticated %}
+            <form method="post" class="mt-3">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary btn-sm">Comentar</button>
+            </form>
+        {% else %}
+            <p><a href="{% url 'login' %}">Ingresa</a> para comentar.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
